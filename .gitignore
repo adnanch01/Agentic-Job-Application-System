@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local data: job database, browser profile (logins!), screenshots, logs
+data/
+
+# Personal details
+config/profile.yaml

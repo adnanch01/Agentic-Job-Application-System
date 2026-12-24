@@ -1,0 +1,75 @@
+# Search recipes. Each one automates one of the manual search routines.
+# Everything here is free: no paid APIs.
+
+filters:
+  # A title must contain at least one of these (case-insensitive, whole word).
+  title_include: [intern, interns, internship, internships, co-op, coop, "co op"]
+  # Titles containing any of these are dropped.
+  title_exclude: [phd, "ph.d", senior, staff, principal, manager, director, "high school", unpaid, volunteer, mba]
+  # Postings whose every location contains one of these are dropped (US-only search).
+  location_exclude: [uk, united kingdom, england, london, cambridge uk, canada, toronto, vancouver,
+    montreal, ontario, india, bangalore, bengaluru, hyderabad, germany, berlin, munich, france, paris,
+    ireland, dublin, netherlands, amsterdam, singapore, japan, tokyo, china, shanghai, australia,
+    sydney, mexico, brazil, poland, spain, israel, tel aviv, switzerland, zurich, hong kong, taiwan, korea]
+
+# A location counts as "Atlanta" if it contains one of these city names.
+atlanta_metro: [atlanta, alpharetta, marietta, sandy springs, roswell, duluth, norcross, kennesaw,
+  smyrna, dunwoody, decatur, johns creek, peachtree corners, peachtree city, lawrenceville,
+  buford, cumming, suwanee, brookhaven, chamblee, tucker, stone mountain, college park,
+  east point, fayetteville, mcdonough, woodstock, canton, conyers, snellville, lithonia,
+  douglasville, newnan, social circle, covington]
+
+recipes:
+  # 1. LinkedIn + Glassdoor (+ Indeed): Atlanta, posted in the last 24 hours.
+  - name: atlanta_boards
+    scope: atlanta
+    jobspy:
+      sites: [linkedin, glassdoor, indeed]
+      search_terms: [intern]       # the boards match "internship" too; extra terms just burn rate limit
+      location: "Atlanta, GA"
+      distance: 30
+      hours_old: 24
+      results_wanted: 50
+
+  # 2. "Atlanta intern" on Google, past day: catches postings that aren't on the job boards.
+  - name: atlanta_web
+    scope: atlanta
+    jobspy:
+      sites: [google]
+      google_search_terms: ["Atlanta intern jobs since yesterday", "Atlanta internship jobs since yesterday"]
+      location: "Atlanta, GA"
+      hours_old: 24
+      results_wanted: 30
+    web_search:
+      timelimit: d          # past day
+      max_results: 25
+      queries:
+        - "Atlanta intern"
+        - "Atlanta internship 2027"
+        - "site:boards.greenhouse.io Atlanta intern"
+        - "site:job-boards.greenhouse.io Atlanta intern"
+        - "site:jobs.lever.co Atlanta intern"
+        - "site:jobs.ashbyhq.com Atlanta intern"
+        - "site:myworkdayjobs.com Atlanta intern"
+    simplify:
+      hours_old: 24
+      atlanta_only: true     # any category, Atlanta locations only
+
+  # 3. Software / technology internships, anywhere in the US, last 24 hours.
+  - name: us_tech
+    scope: us
+    jobspy:
+      sites: [linkedin, glassdoor, indeed]
+      search_terms: ["software engineer intern", "software intern", "technology intern"]
+      location: "United States"
+      hours_old: 24
+      results_wanted: 50
+    simplify:
+      hours_old: 24
+      categories: [Software, Software Engineering, AI/ML/Data, "Data Science, AI & Machine Learning"]
+
+# Simplify's community-maintained internship list (free, updated many times a day).
+simplify_url: "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json"
+
+# Seconds to wait between scraper calls, to avoid getting rate-limited.
+delay_seconds: [2, 5]

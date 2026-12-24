@@ -1,0 +1,52 @@
+# Copy this file to config/profile.yaml and fill it in.
+# profile.yaml is git-ignored: your personal details stay on your machine.
+# These answers are what the auto-filler types into application forms.
+
+first_name: Jane
+last_name: Doe
+preferred_name: ""
+email: jane.doe@example.com
+phone: "404-555-0100"
+location: "Atlanta, GA"
+address: ""
+city: Atlanta
+state: Georgia
+zip: "30332"
+country: United States
+
+resume_path: /Users/you/Documents/Resume.pdf
+cover_letter_path: ""          # optional
+
+linkedin: https://www.linkedin.com/in/your-handle
+github: https://github.com/your-handle
+website: ""
+
+school: Georgia Institute of Technology
+degree: Bachelor of Science
+major: Computer Science
+gpa: "3.8"
+graduation_month: May
+graduation_year: "2028"
+available_start: "May 2027"
+
+# Common screening questions. Use the exact wording you want selected.
+authorized_to_work_us: "Yes"
+requires_sponsorship: "No"
+willing_to_relocate: "Yes"
+over_18: "Yes"
+previously_employed: "No"
+how_did_you_hear: LinkedIn
+
+# Voluntary self-identification (EEO). "Decline to self-identify" is always an option.
+gender: "Decline to self-identify"
+race: "Decline to self-identify"
+hispanic_latino: "Decline to self-identify"
+veteran: "I am not a protected veteran"
+disability: "I do not wish to answer"
+pronouns: ""
+
+# Optional: lets an LLM fill Workday/unknown forms and draft free-text answers.
+# Leave false to keep everything free; free-text questions are then highlighted for you.
+llm:
+  enabled: false
+  model: claude-opus-5-5     # credentials: run `ant auth login`, or set ANTHROPIC_API_KEY
