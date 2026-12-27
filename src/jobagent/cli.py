@@ -38,6 +38,9 @@ def cmd_discover(args) -> None:
 def cmd_dashboard(args) -> None:
     import uvicorn
 
+    from .dashboard import app as dashboard
+
+    dashboard.allow_host(args.host)
     uvicorn.run("jobagent.dashboard.app:app", host=args.host, port=args.port, reload=False)
 
 

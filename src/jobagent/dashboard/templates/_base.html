@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<link rel="preload" href="/static/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<script src="/static/app.js" defer></script>
+</head>
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+<body class="{% block body_class %}{% endblock %}">
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">{{ site_name | initial }}</span>{{ site_name }}</a>
+  <nav class="main-nav" aria-label="Main">
+    <a href="/" {% if page == 'jobs' %}aria-current="page"{% endif %}>Jobs</a>
+    <a href="/profile" {% if page == 'profile' %}aria-current="page"{% endif %}>Profile{% if not profile_ready %}<span class="todo">Set up</span>{% endif %}</a>
+  </nav>
+  <div class="top-end">
+    {% block top_end %}{% endblock %}
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#theme"/></svg></button>
+  </div>
+</header>
+{% block content %}{% endblock %}
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span></span><a hidden></a><button type="button" hidden></button></div>
+</body>
+</html>

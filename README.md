@@ -16,8 +16,10 @@ Results are filtered (intern titles only; senior, PhD and non-US roles dropped),
 
 ```sh
 uv sync
-cp config/profile.example.yaml config/profile.yaml   # then fill in your details and resume path
+uv run jobagent dashboard         # open http://127.0.0.1:8000/profile and fill in your details
 ```
+
+The Profile page saves to `config/profile.yaml`, and uploaded resumes go to `data/documents/`. You can also copy `config/profile.example.yaml` to `config/profile.yaml` and edit it by hand; saving from the page keeps your extra keys but drops comments.
 
 `config/profile.yaml` and everything in `data/`, including the Chrome profile that holds your logins, are git-ignored.
 
@@ -30,9 +32,9 @@ uv run jobagent dashboard         # open http://127.0.0.1:8000
 
 In the dashboard:
 
-- **New** lists today's postings. Click **Save**, **Skip** or **Applied** as you triage.
-- **Auto-fill** opens the application in a dedicated Chrome window and fills in your details, resume and standard questions (work authorization, sponsorship, EEO). Questions it can't answer are **outlined in red**. A green banner says how many fields need you. Review the form, click Submit, then mark the job **Applied**.
-- **Search now** runs discovery in the background.
+- **New** lists today's postings. Click **Save**, **Skip** or **Mark applied** as you triage.
+- **Auto-fill** opens the application in a dedicated Chrome window and fills in your details, resume and standard questions (work authorization, sponsorship, EEO). Questions it can't answer are **outlined in red**. A green banner says how many fields need you. Review the form, click Submit, then click **Mark applied**.
+- **Find new jobs** runs discovery in the background.
 
 The first time Auto-fill opens Chrome, sign in to LinkedIn, Google and any Workday accounts you use. The dedicated profile in `data/chrome-profile` remembers them.
 
@@ -57,7 +59,7 @@ Filter the dashboard by **Auto-fill supported** to see only the fully supported 
 
 ### Optional: AI answers for free-text questions
 
-Set `llm.enabled: true` in `profile.yaml` and Claude will draft answers for the fields the rule-based filler leaves blank, such as "Why this company?" and unusual dropdowns. It only uses facts from your profile, and you still review everything. It needs Anthropic credentials (`ant auth login`, or set `ANTHROPIC_API_KEY`) and costs a few cents per application. Server-side refusal fallback is turned on. It's off by default, so everything else stays free.
+Turn on **Draft remaining answers with AI** on the Profile page (`llm.enabled` in `profile.yaml`) and Claude will draft answers for the fields the rule-based filler leaves blank, such as "Why this company?" and unusual dropdowns. It only uses facts from your profile, and you still review everything. It needs Anthropic credentials (`ant auth login`, or set `ANTHROPIC_API_KEY`) and costs a few cents per application. Server-side refusal fallback is turned on. It's off by default, so everything else stays free.
 
 ## Commands
 
@@ -81,6 +83,6 @@ Edit `config/searches.yaml` to change:
 
 ## Notes and limits
 
-- LinkedIn and Glassdoor rate-limit scrapers. Twice a day with ~50 results per query works. Running much more often can get requests blocked for a while. A blocked source is reported in the dashboard's "Last search" panel, and the other sources still run.
+- LinkedIn and Glassdoor rate-limit scrapers. Twice a day with ~50 results per query works. Running much more often can get requests blocked for a while. A blocked source is reported in the dashboard's "Searched … ago" panel, and the other sources still run.
 - Free web search is noisier than Google, so some rows from the "web" source may be aggregator pages. Skip them.
 - Review every auto-filled form before submitting. Label matching is good but not perfect.

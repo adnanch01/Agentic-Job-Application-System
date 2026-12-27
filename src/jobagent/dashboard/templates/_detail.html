@@ -1,0 +1,35 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+{% set link = (j.apply_url | web_url) or (j.url | web_url) %}
+<article data-id="{{ j.id }}" data-status="{{ j.status }}">
+  <header class="job-head">
+    <button type="button" class="btn quiet back" data-back>{{ icon('back') }}All jobs</button>
+    <div class="job-id">
+      <span class="tile big tone{{ j.company | tone }}" aria-hidden="true">{{ j.company | initial }}</span>
+      <div>
+        <p class="company">{{ j.company }}</p>
+        <h2 tabindex="-1">{{ j.title }}</h2>
+        <p class="meta">{{ j.location or 'Location not listed' }}</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" data-fill>{{ icon('fill') }}Auto-fill</button>
+      {% if link %}<a class="btn" href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ icon('open') }}{{ 'Open application' if j.apply_url else 'Open posting' }}</a>{% endif %}
+      {% if j.status == 'new' %}<button type="button" class="btn" data-set="shortlisted">{{ icon('save') }}Save</button>{% endif %}
+      {% if j.status != 'applied' %}<button type="button" class="btn" data-set="applied">{{ icon('check') }}Mark applied</button>{% endif %}
+      {% if j.status in ('applied', 'skipped') %}<button type="button" class="btn quiet" data-set="new">Move back to New</button>
+      {% else %}<button type="button" class="btn quiet" data-set="skipped">Skip</button>{% endif %}
+    </div>
+    <p class="hint">
+      {% if j.ats in SUPPORTED %}Auto-fill fully supports this application. You review it and click Submit.
+      {% elif j.ats in BOARDS %}This links to a job board. Auto-fill opens it, then you continue to the company's own form.
+      {% else %}Auto-fill does its best on this site and outlines anything it can't answer. You click Submit.{% endif %}
+    </p>
+  </header>
+  <dl class="facts">
+    <div><dt>Posted</dt><dd>{{ (j.posted_at or j.first_seen) | ago }}</dd></div>
+    <div><dt>Found on</dt><dd>{% for s in (j.sources or j.source or '').split(',') if s %}{{ s | pretty }}{{ ', ' if not loop.last }}{% endfor %}</dd></div>
+    {% if j.ats %}<div><dt>Applies through</dt><dd>{{ j.ats | pretty }}</dd></div>{% endif %}
+  </dl>
+  {% if j.description %}<div class="prose">{{ j.description | markdown }}</div>
+  {% else %}<p class="no-desc">This source didn't include a description.{% if j.url | web_url %} <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer">Read the full posting</a>{% endif %}</p>{% endif %}
+</article>

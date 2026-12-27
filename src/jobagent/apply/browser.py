@@ -5,6 +5,7 @@ and logins (LinkedIn, Workday accounts, Google) persist in data/chrome-profile.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
@@ -18,6 +19,8 @@ _CHROME_CANDIDATES = [
     str(Path.home() / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    *(str(Path(os.environ[v]) / "Google/Chrome/Application/chrome.exe")
+      for v in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") if os.environ.get(v)),
 ]
 
 

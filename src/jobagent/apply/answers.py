@@ -42,6 +42,9 @@ RULES: list[tuple[str, str]] = [
     (r"\bcity\b", "city"),
     (r"\bstate\b|province", "state"),
     (r"country", "country"),
+    (r"current (company|employer|organi[sz]ation)", "_current_company"),
+    (r"current (job )?(title|role|position)", "_current_title"),
+    (r"^((key|technical|relevant) )?skills\b", "skills"),
     (r"current location|location|where are you (located|based)", "location"),
 ]
 _COMPILED = [(re.compile(p, re.I), key) for p, key in RULES]
@@ -57,10 +60,21 @@ _QUESTION = re.compile(r"^(are|do|does|did|is|have|has|will|would|can|could|if|w
 _QUESTION_KEYS = {"requires_sponsorship", "authorized_to_work_us", "willing_to_relocate", "over_18",
                   "previously_employed", "how_did_you_hear", "hispanic_latino", "race", "gender",
                   "veteran", "disability", "pronouns"}
+# Left blank in the profile, these still get flagged: employers nearly always require them.
+_ALWAYS_FLAG = {"requires_sponsorship", "authorized_to_work_us", "willing_to_relocate", "over_18",
+                "previously_employed"}
 _OTHER_COUNTRY = re.compile(
     r"canada|canadian|united kingdom|\buk\b|britain|europe|\beu\b|india|australia|mexico|germany|"
     r"france|ireland|singapore|israel|brazil|japan|china", re.I)
 _MAX_LABEL = 160  # longer "labels" are legal text or instructions: leave them for a human
+
+
+def _current_job(profile: dict) -> dict:
+    """The experience entry with no end date (or "Present")."""
+    for e in profile.get("experience") or []:
+        if str(e.get("end") or "").strip().lower() in ("", "present", "current", "now"):
+            return e
+    return {}
 
 
 def answer_for(label: str, profile: dict) -> str | None:
@@ -80,6 +94,8 @@ def answer_for(label: str, profile: dict) -> str | None:
                 return f"{profile.get('first_name', '')} {profile.get('last_name', '')}".strip() or None
             if key == "_graduation":
                 return f"{profile.get('graduation_month', '')} {profile.get('graduation_year', '')}".strip() or None
+            if key in ("_current_company", "_current_title"):
+                return _current_job(profile).get(key.removeprefix("_current_")) or None
             v = profile.get(key)
             return str(v) if v not in (None, "") else None
     return None
@@ -95,6 +111,8 @@ def intentionally_blank(label: str, profile: dict) -> bool:
         return True
     for pat, key in _COMPILED:
         if pat.search(text):
+            if key in _ALWAYS_FLAG:
+                return False
             return not key.startswith("_") and profile.get(key) in (None, "")
     return False
 

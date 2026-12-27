@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<defs><style>symbol{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}</style></defs>
+<symbol id="search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4"/></symbol>
+<symbol id="pin" viewBox="0 0 20 20"><path d="M10 17.5s5.5-4.6 5.5-9a5.5 5.5 0 0 0-11 0c0 4.400 5.500 9 5.500 9Z"/><circle cx="10" cy="8.500" r="2"/></symbol>
+<symbol id="fill" viewBox="0 0 20 20"><path d="M12.500 4.500 15.500 7.500 7 16H4v-3ZM11 17h6"/></symbol>
+<symbol id="open" viewBox="0 0 20 20"><path d="M8 4.500H4.500v11h11V12M11.500 3.500h5v5M16 4l-7 7"/></symbol>
+<symbol id="save" viewBox="0 0 20 20"><path d="M5.500 3.500h9v13L10 13l-4.500 3.500Z"/></symbol>
+<symbol id="check" viewBox="0 0 20 20"><path d="m4.500 10.500 3.500 3.500 7.500-8"/></symbol>
+<symbol id="back" viewBox="0 0 20 20"><path d="M16 10H4.500M9 5l-5 5 5 5"/></symbol>
+<symbol id="plus" viewBox="0 0 20 20"><path d="M10 4.500v11M4.500 10h11"/></symbol>
+<symbol id="theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.500"/><path d="M10 3.500a6.500 6.500 0 0 1 0 13Z" fill="currentColor"/></symbol>
+</svg>

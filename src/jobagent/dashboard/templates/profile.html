@@ -1,0 +1,139 @@
+{% extends "_base.html" %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+{% macro text(key, label, type='text', auto='', hint='', ph='', req=False, wide=False) %}
+<div class="field{{ ' wide' if wide }}">
+  <label for="{{ key }}">{{ label }}{% if req %} <span class="req">Required</span>{% endif %}</label>
+  <input id="{{ key }}" name="{{ key }}" type="{{ type }}" value="{{ p.get(key) if p.get(key) is not none else '' }}"
+    {%- if auto %} autocomplete="{{ auto }}"{% endif %}{% if ph %} placeholder="{{ ph }}"{% endif %}{% if req %} required{% endif %}
+    {%- if key in errors %} aria-invalid="true"{% endif %}{% if hint or key in errors %} aria-describedby="{{ key }}-note"{% endif %}>
+  {% if key in errors %}<p class="note bad" id="{{ key }}-note">{{ errors[key] }}</p>{% elif hint %}<p class="note" id="{{ key }}-note">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro select(key, label, options, wide=False) %}
+{% set v = (p.get(key) if p.get(key) is not none else '') | string %}
+{% if v in ('True', 'False') %}{% set v = 'Yes' if v == 'True' else 'No' %}{% endif %}
+<div class="field{{ ' wide' if wide }}">
+  <label for="{{ key }}">{{ label }}</label>
+  <select id="{{ key }}" name="{{ key }}">
+    <option value="">Not set</option>
+    {% if v and v not in options %}<option selected>{{ v }}</option>{% endif %}
+    {% for x in options %}<option {{ 'selected' if x == v }}>{{ x }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+{% macro cell(name, label, value='', ph='', type='text') %}
+<label class="field"><span>{{ label }}</span><input name="{{ name }}" type="{{ type }}" value="{{ value or '' }}" placeholder="{{ ph }}"></label>
+{% endmacro %}
+{% macro job_entry(e) %}
+<fieldset class="entry"><legend class="sr">Position</legend>
+  <div class="grid">
+    {{ cell('experience.title', 'Job title', e.title) }}{{ cell('experience.company', 'Company', e.company) }}
+    {{ cell('experience.location', 'Location', e.location) }}
+    <div class="pair">{{ cell('experience.start', 'Start', e.start, 'May 2026') }}{{ cell('experience.end', 'End', e.end, 'Present') }}</div>
+    <label class="field wide"><span>What you did</span><textarea name="experience.description" rows="4">{{ e.description or '' }}</textarea></label>
+  </div>
+  <button type="button" class="btn quiet remove" data-remove>Remove position</button>
+</fieldset>
+{% endmacro %}
+{% macro project_entry(e) %}
+<fieldset class="entry"><legend class="sr">Project</legend>
+  <div class="grid">
+    {{ cell('projects.name', 'Project name', e.name) }}{{ cell('projects.link', 'Link', e.link, 'https://') }}
+    <label class="field wide"><span>What it does and what you used</span><textarea name="projects.description" rows="3">{{ e.description or '' }}</textarea></label>
+  </div>
+  <button type="button" class="btn quiet remove" data-remove>Remove project</button>
+</fieldset>
+{% endmacro %}
+{% macro upload(kind, label) %}
+<div class="upload">
+  <div>
+    <label for="{{ kind }}">{{ label }}</label>
+    {% if docs[kind] %}
+      {% if docs[kind].found %}<p class="note"><a href="/profile/files/{{ kind }}" target="_blank">{{ docs[kind].name }}</a></p>
+      {% else %}<p class="note bad">{{ docs[kind].name }} is no longer at its saved location. Choose it again.</p>{% endif %}
+      <label class="check"><input type="checkbox" name="remove_{{ kind }}"> Stop using this file</label>
+    {% else %}<p class="note">No file yet</p>{% endif %}
+    {% if kind in errors %}<p class="note bad">{{ errors[kind] }}</p>{% endif %}
+  </div>
+  <input id="{{ kind }}" name="{{ kind }}" type="file" accept=".pdf,.doc,.docx,.rtf,.txt">
+</div>
+{% endmacro %}
+{% block title %}Profile · {{ site_name }}{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+{% block content %}
+{% set sections = [('documents', 'Resume files'), ('personal', 'Personal details'), ('address', 'Address'), ('links', 'Links'),
+  ('education', 'Education'), ('experience', 'Experience'), ('projects', 'Projects'), ('skills', 'Skills and summary'),
+  ('screening', 'Work eligibility'), ('identity', 'Self-identification')] %}
+<main class="profile">
+  <nav class="side" aria-label="Profile sections">
+    <ul>{% for id, label in sections %}<li><a href="#{{ id }}">{{ label }}{% if done[id] %}<span class="tick">{{ icon('check') }}<span class="sr">complete</span></span>{% endif %}</a></li>{% endfor %}
+      <li><a href="#settings">Settings</a></li></ul>
+  </nav>
+  <form id="profile-form" method="post" action="/profile" enctype="multipart/form-data">
+    <h1>Your profile</h1>
+    <p class="lede">Auto-fill types these answers into applications. Your details are saved on this computer, in <code>config/profile.yaml</code> and <code>data/</code>.</p>
+    {% if saved %}<p class="banner good" role="status">Profile saved.</p>{% endif %}
+    {% if errors %}<p class="banner bad" role="alert">Nothing was saved yet. Fix the highlighted fields and save again. Any files you chose need to be picked again.</p>{% endif %}
+
+    <section id="documents"><h2>Resume files</h2>
+      <p>Attached when a form asks for them. Employers see the file name. PDF, Word, RTF or text, up to 10 MB.</p>
+      {{ upload('resume', 'Resume') }}{{ upload('cover_letter', 'Cover letter (optional)') }}
+    </section>
+    <section id="personal"><h2>Personal details</h2><div class="grid">
+      {{ text('first_name', 'First name', auto='given-name', req=True) }}{{ text('last_name', 'Last name', auto='family-name', req=True) }}
+      {{ text('preferred_name', 'Preferred name') }}{{ text('pronouns', 'Pronouns') }}
+      {{ text('email', 'Email', 'email', 'email', req=True) }}{{ text('phone', 'Phone', 'tel', 'tel') }}
+    </div></section>
+    <section id="address"><h2>Address</h2><div class="grid">
+      {{ text('location', 'Current location', hint='Used when a form asks where you are based.', ph='Atlanta, GA', wide=True) }}
+      {{ text('address', 'Street address', auto='street-address', wide=True) }}
+      {{ text('city', 'City', auto='address-level2') }}{{ text('state', 'State', auto='address-level1') }}
+      {{ text('zip', 'ZIP code', auto='postal-code') }}{{ text('country', 'Country', auto='country-name', ph='United States') }}
+    </div></section>
+    <section id="links"><h2>Links</h2><div class="grid">
+      {{ text('linkedin', 'LinkedIn', 'url', ph='https://www.linkedin.com/in/…', wide=True) }}
+      {{ text('github', 'GitHub', 'url', ph='https://github.com/…') }}{{ text('website', 'Portfolio or website', 'url', ph='https://') }}
+    </div></section>
+    <section id="education"><h2>Education</h2><div class="grid">
+      {{ text('school', 'School', wide=True) }}{{ text('degree', 'Degree', ph='Bachelor of Science') }}{{ text('major', 'Major', ph='Computer Science') }}
+      {{ select('graduation_month', 'Graduation month', o.MONTHS) }}{{ text('graduation_year', 'Graduation year', ph='2028') }}
+      {{ text('gpa', 'GPA') }}{{ text('available_start', 'Available to start', ph='May 2027') }}
+    </div></section>
+    <section id="experience"><h2>Experience</h2>
+      <p>Leave End blank for a job you still hold. Auto-fill uses it for “current company” and “current title”.</p>
+      <div data-entries>{% for e in p.get('experience') or [] %}{{ job_entry(e) }}{% endfor %}</div>
+      <template>{{ job_entry({}) }}</template>
+      <button type="button" class="btn" data-add>{{ icon('plus') }}Add position</button>
+    </section>
+    <section id="projects"><h2>Projects</h2>
+      <div data-entries>{% for e in p.get('projects') or [] %}{{ project_entry(e) }}{% endfor %}</div>
+      <template>{{ project_entry({}) }}</template>
+      <button type="button" class="btn" data-add>{{ icon('plus') }}Add project</button>
+    </section>
+    <section id="skills"><h2>Skills and summary</h2>
+      <div class="field"><label for="skills-text">Skills</label>
+        <textarea id="skills-text" name="skills" rows="3" placeholder="Python, SQL, React">{{ p.get('skills') or '' }}</textarea></div>
+      <div class="field"><label for="summary">Professional summary</label>
+        <textarea id="summary" name="summary" rows="4" aria-describedby="summary-note">{{ p.get('summary') or '' }}</textarea>
+        <p class="note" id="summary-note">Your summary and projects are used by AI answers only, when that's turned on in Settings.</p></div>
+    </section>
+    <section id="screening"><h2>Work eligibility</h2>
+      <p>Anything not set is left for you to answer, outlined in red on the form.</p><div class="grid">
+      {{ select('authorized_to_work_us', 'Authorized to work in the US?', o.YES_NO) }}{{ select('requires_sponsorship', 'Need visa sponsorship, now or later?', o.YES_NO) }}
+      {{ select('willing_to_relocate', 'Willing to relocate?', o.YES_NO) }}{{ select('over_18', 'At least 18 years old?', o.YES_NO) }}
+      {{ select('previously_employed', 'Worked for the employer before?', o.YES_NO) }}{{ text('how_did_you_hear', 'How did you hear about us?', ph='LinkedIn') }}
+    </div></section>
+    <section id="identity"><h2>Self-identification</h2>
+      <p>Employers ask these for equal-opportunity reporting. Answering is voluntary, and declining is always an option.</p><div class="grid">
+      {{ select('gender', 'Gender', o.GENDERS) }}{{ select('hispanic_latino', 'Hispanic or Latino?', ['Yes', 'No', o.DECLINE]) }}
+      {{ select('race', 'Race or ethnicity', o.RACES, True) }}{{ select('veteran', 'Veteran status', o.VETERAN, True) }}{{ select('disability', 'Disability status', o.DISABILITY, True) }}
+    </div></section>
+    <section id="settings"><h2>Settings</h2>
+      <div class="grid">{{ text('site_name', 'Site name', hint='Shown in the header.', ph=o.DEFAULT_SITE_NAME) }}</div>
+      <label class="check"><input type="checkbox" name="llm_enabled" {{ 'checked' if (p.get('llm') or {}).get('enabled') }}>
+        <span><b>Draft remaining answers with AI</b><br>Sends this whole profile, including self-identification answers, and the job description to Claude for questions the rules can't answer. Needs an Anthropic API key and costs a few cents per application.</span></label>
+    </section>
+    <div class="save-bar"><span id="dirty" role="status"></span><button class="btn primary">Save profile</button></div>
+  </form>
+</main>
+{% endblock %}
